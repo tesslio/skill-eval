@@ -379,7 +379,7 @@ describe('getChangedSkillFiles', () => {
     });
 
     const result = await getChangedSkillFiles('.');
-    expect(result).toEqual(['skills/my-skill/SKILL.md', 'SKILL.md']);
+    expect(result).toEqual([join('skills', 'my-skill', 'SKILL.md'), 'SKILL.md']);
   });
 
   test('skips removed files', async () => {
@@ -391,7 +391,7 @@ describe('getChangedSkillFiles', () => {
     });
 
     const result = await getChangedSkillFiles('.');
-    expect(result).toEqual(['skills/kept/SKILL.md']);
+    expect(result).toEqual([join('skills', 'kept', 'SKILL.md')]);
   });
 
   test('handles pagination (>100 files)', async () => {
@@ -410,8 +410,8 @@ describe('getChangedSkillFiles', () => {
 
     const result = await getChangedSkillFiles('.');
     expect(result).toEqual([
-      'skills/page1/SKILL.md',
-      'skills/page2/SKILL.md',
+      join('skills', 'page1', 'SKILL.md'),
+      join('skills', 'page2', 'SKILL.md'),
     ]);
     expect(listFilesMock).toHaveBeenCalledTimes(2);
   });
@@ -424,7 +424,7 @@ describe('getChangedSkillFiles', () => {
     });
 
     const result = await getChangedSkillFiles('/workspace');
-    expect(result).toEqual(['/workspace/skills/my-skill/SKILL.md']);
+    expect(result).toEqual([join('/workspace', 'skills', 'my-skill', 'SKILL.md')]);
   });
 
   test('throws when GITHUB_TOKEN is missing', async () => {
@@ -463,9 +463,9 @@ describe('getChangedEvalTargetFiles', () => {
 
     const result = await getChangedEvalTargetFiles('.');
     expect(result).toEqual([
-      'plugins/a/SKILL.md',
-      'plugins/a/evals/scenario.json',
-      'evals/root-scenario.json',
+      join('plugins', 'a', 'SKILL.md'),
+      join('plugins', 'a', 'evals', 'scenario.json'),
+      join('evals', 'root-scenario.json'),
     ]);
   });
 });
