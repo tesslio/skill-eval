@@ -31,26 +31,23 @@ export async function commitGeneratedScenarios(
     );
   }
 
-  await git('config', 'user.name', 'github-actions[bot]');
-  await git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
-  await git('add', ...evalsDirs);
-
-  try {
-    await git('commit', '-m', 'chore: add generated eval scenarios');
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('nothing to commit')) {
+  if (evalsDirs.length > 0) {
+    await git('add', '--', ...evalsDirs);
+    const changes = await git('diff', '--cached', '--name-only', '--', ...evalsDirs);
+    if (changes) {
+      await git('config', 'user.name', 'github-actions[bot]');
+      await git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+      await git('commit', '--only', '-m', 'chore: add generated eval scenarios', '--', ...evalsDirs);
+      await git('push', 'origin', `HEAD:${prHead.ref}`);
       return {
         commitSha: await git('rev-parse', '--short', 'HEAD'),
-        committed: false,
+        committed: true,
       };
     }
-    throw err;
   }
 
-  await git('push', 'origin', `HEAD:${prHead.ref}`);
   return {
     commitSha: await git('rev-parse', '--short', 'HEAD'),
-    committed: true,
+    committed: false,
   };
 }
